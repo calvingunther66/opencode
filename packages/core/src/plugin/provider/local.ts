@@ -5,6 +5,7 @@ import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { Config } from "../../config.js"
 import { Environment } from "../../environment/index.js"
 import { Model } from "../../model.js"
+import type { Provider } from "../../provider.js"
 import type { PluginInternal } from "../internal.js"
 import { foldSettings } from "./configured.js"
 import { activeCredential } from "./credential-settings.js"
@@ -17,6 +18,8 @@ export type LocalModel = {
   readonly tools?: boolean
   readonly vision?: boolean
   readonly context?: number | null
+  readonly output?: number
+  readonly compaction?: Provider.Compaction
   /** Decision models answer typed questions through the host's System One endpoint (`/v1/systemone`). */
   readonly type?: "chat" | "decision"
 }
@@ -87,6 +90,8 @@ export function createLocalProviderPlugin<Discovered>(input: {
                 output: ["text"],
               }
               if (typeof spec.context === "number" && spec.context > 0) model.limit.context = spec.context
+              if (spec.output !== undefined) model.limit.output = spec.output
+              if (spec.compaction) model.settings = { ...model.settings, compaction: spec.compaction }
               if (spec.type !== "decision") return
               model.type = "decision"
               model.package = "@opencode/ai/providers/openai-compatible/decisions"

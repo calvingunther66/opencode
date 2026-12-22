@@ -50,6 +50,8 @@ export const registry = {
     "In the TUI, show videos inline, in a fullscreen viewer and in picture-in-picture, and attach videos to prompts.",
   mcp_apps:
     "Show MCP Apps (the io.modelcontextprotocol/ui extension) in the desktop app: the interactive view an MCP server attaches to a tool draws in a sandboxed frame under the call, and can call that server's tools with the session's permissions. Tools the server shows only to its app are hidden from the model.",
+  iphone:
+    "Run models on an iPhone attached to this Mac by USB, through the OpenCode iPhone app (packages/iphone). Sessions on it get only the file, search, shell and skill tools.",
   no_project: "Start desktop sessions without choosing a project, each in its own persistent working directory.",
   sidebar_multi_select:
     "In the desktop and web app sidebar, select several sessions or tabs with shift-click and cmd/ctrl-click and act on them together: archive, delete, pin, mute, mark read, regenerate titles and close tabs.",

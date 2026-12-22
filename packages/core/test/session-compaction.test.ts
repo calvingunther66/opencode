@@ -458,6 +458,22 @@ it.effect("auto compaction estimates current content against the buffered prompt
       }),
     )
 
+    // A model can set its own buffer, which a configured one that fits overrides.
+    const own = (tokens: number) => {
+      const selected = input(tokens, contextLimited)
+      return { ...selected, model: { ...selected.model, compaction: { type: "summary" as const, buffer: 5_000 } } }
+    }
+    expect(yield* due(own(94_999))).toBe(false)
+    expect(yield* due(own(95_000))).toBe(true)
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        yield* compaction.transform((editor) => editor.configure({ buffer: 100_000 }))
+        expect(yield* due(own(94_999))).toBe(false)
+        yield* compaction.transform((editor) => editor.configure({ buffer: 20_000 }))
+        expect(yield* due(own(80_000))).toBe(true)
+      }),
+    )
+
     const assistant = input(89_000, contextLimited).messages[0]
     const tool = SessionMessage.AssistantTool.make({
       type: "tool",
@@ -1370,22 +1386,29 @@ it.effect("summary measured recovery reuses usage only for the matching agent", 
   }),
 )
 
-it.effect("background summaries stay off when disabled", () =>
-  Effect.gen(function* () {
-    requests = []
-    const compaction = yield* SessionCompaction.Service
-    yield* compaction.transform((editor) => editor.configure({ background: false }))
-    const session = yield* insertSession(Session.ID.make("ses_precompute_off"))
-    const history = precomputeHistory()
+for (const by of ["config", "model"] as const) {
+  it.effect(`background summaries stay off when the ${by} disables them`, () =>
+    Effect.gen(function* () {
+      requests = []
+      const compaction = yield* SessionCompaction.Service
+      if (by === "config") yield* compaction.transform((editor) => editor.configure({ background: false }))
+      const session = yield* insertSession(Session.ID.make(`ses_precompute_off_${by}`))
+      const history = precomputeHistory()
+      const context = (messages: readonly SessionMessage.Info[]) => {
+        const context = loaded(session, messages)
+        if (by === "config") return context
+        return { ...context, model: { ...context.model, compaction: { type: "summary" as const, background: false } } }
+      }
 
-    yield* compaction.precompute(Effect.succeed(loaded(session, history.near)))
-    expect(yield* compaction.compact({ reason: "auto", context: loaded(session, history.due) })).toEqual({
-      status: "completed",
-    })
-    expect(requests).toHaveLength(1)
-    expect(JSON.stringify(requests[0].messages)).toContain("Third answer")
-  }),
-)
+      yield* compaction.precompute(Effect.succeed(context(history.near)))
+      expect(yield* compaction.compact({ reason: "auto", context: context(history.due) })).toEqual({
+        status: "completed",
+      })
+      expect(requests).toHaveLength(1)
+      expect(JSON.stringify(requests[0].messages)).toContain("Third answer")
+    }),
+  )
+}
 
 it.effect("automatic compaction swaps in the background summary without another model call", () =>
   Effect.gen(function* () {

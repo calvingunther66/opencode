@@ -21,7 +21,7 @@ export type AgentID = string
 
 export type ProviderID = string
 
-export type ProviderCompaction = { type: "summary" } | { type: "native" }
+export type ProviderCompaction = { type: "summary"; buffer?: number; background?: boolean } | { type: "native" }
 
 export type ProviderCacheTTL = `${number}${"ms" | "s" | "m" | "h" | "d"}`
 
@@ -3174,6 +3174,7 @@ export type ConfigEntry =
           browser_stream_tunnel?: boolean
           rich_media?: boolean
           mcp_apps?: boolean
+          iphone?: boolean
           no_project?: boolean
           sidebar_multi_select?: boolean
           video_generate?:

@@ -91,6 +91,14 @@ describe("modelTools", () => {
     })
   })
 
+  test("offers a phone only a few direct tools, whatever the Code Mode setting", () => {
+    for (const fullCodeMode of [true, false]) {
+      const result = modelTools({ model: makeModel("iphone", "gemma-4-e4b"), websearch: true, fullCodeMode })
+      expect([...(result.only ?? [])]).toEqual(["edit", "glob", "grep", "read", "shell", "skill", "write"])
+      expect(result.hidden.size).toBe(0)
+    }
+  })
+
   test("handles absent models when fullCodeMode is on, hiding websearch when unavailable", () => {
     expect(policy(undefined, true, true)).toEqual({
       direct: [],
@@ -236,6 +244,16 @@ describe("SessionContext.select model tool policy", () => {
       expect(names(yield* select("openai", "gpt-5")).join(",")).toBe(
         "glob,grep,patch,read,shell,websearch,execute",
       )
+    }),
+  )
+
+  testEffect(makeContextLayer("full_codemode,codemode_repl")).effect("gives a phone plain tools and no REPL", () =>
+    Effect.gen(function* () {
+      const { select } = yield* setupContext
+      expect((yield* select("openai", "gpt-5")).replModeKey).toBeDefined()
+      const phone = yield* select("iphone", "gemma-4-e4b")
+      expect(names(phone).sort()).toEqual(["edit", "glob", "grep", "read", "shell", "write"])
+      expect(phone.replModeKey).toBeUndefined()
     }),
   )
 

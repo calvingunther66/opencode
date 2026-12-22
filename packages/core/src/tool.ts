@@ -95,6 +95,8 @@ type Data = {
 export interface Policy {
   readonly hidden?: ReadonlySet<string>
   readonly direct?: ReadonlySet<string>
+  /** Offer these tools alone, all direct and without Code Mode. */
+  readonly only?: ReadonlySet<string>
 }
 
 export interface SnapshotOptions {
@@ -619,8 +621,9 @@ const layer = Layer.effect(
       snapshot: Effect.fn("Tool.snapshot")((input, options) =>
         Effect.gen(function* () {
           const policy = input ?? PermissionPolicy.empty
+          const only = options?.tools?.only
           // Without Code Mode its tools would be unreachable, so expose them as direct tools instead.
-          const codeModeEnabled = codeModeAvailable(policy)
+          const codeModeEnabled = only === undefined && codeModeAvailable(policy)
           const mode = options?.mode ?? CodeModeTool.plain
           const data = state.get()
           if (catalogData !== data) {
@@ -632,7 +635,7 @@ const layer = Layer.effect(
           const direct = new Map<string, Tool.Info>()
           const codemodeEntries: Array<[string, Tool.Info]> = []
           for (const [name, tool] of data.tools) {
-            if (hidden?.has(name)) continue
+            if (hidden?.has(name) || (only && !only.has(name))) continue
             if (PermissionPolicy.isActionDenied(policy, tool.options?.permission ?? name)) continue
             if (codeModeEnabled && defaultCodeMode(tool) && !keepDirect?.has(name)) {
               codemodeEntries.push([name, tool])
