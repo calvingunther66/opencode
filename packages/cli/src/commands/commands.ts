@@ -353,6 +353,23 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
     Spec.make("iphone", {
       description: "Check the iPhone attached by USB and the model running on it",
     }),
+    Spec.make("colab", {
+      description: "Run models on a Google Colab GPU: set up the notebook's secret, or check the notebook",
+      params: {
+        secret: Flag.Boolean("secret").pipe(
+          Flag.withDescription("Print the secret for the notebook again"),
+          Flag.withDefault(false),
+        ),
+        reset: Flag.Boolean("reset").pipe(
+          Flag.withDescription("Replace the secret, which disconnects a notebook using the old one"),
+          Flag.withDefault(false),
+        ),
+        off: Flag.Boolean("off").pipe(
+          Flag.withDescription("Forget the secret and stop accepting a notebook"),
+          Flag.withDefault(false),
+        ),
+      },
+    }),
     Spec.make("stats", {
       description: "Show shareable usage statistics",
       globalFlags: ServerFlags,

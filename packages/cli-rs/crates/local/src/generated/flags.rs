@@ -27,6 +27,7 @@ pub const FLAGS: &[&str] = &[
     "rich_media",
     "mcp_apps",
     "iphone",
+    "colab",
     "no_project",
     "sidebar_multi_select",
 ];

@@ -418,6 +418,11 @@ pub static ROOT: Spec = Spec::new("opencode", "OpenCode command line interface")
         ]),
         Spec::new("models", "List all available models").globals(SERVER_FLAGS),
         Spec::new("iphone", "Check the iPhone attached by USB and the model running on it"),
+        Spec::new("colab", "Run models on a Google Colab GPU: set up the notebook's secret, or check the notebook").params(&[
+            Param::Flag(boolean("secret", "Print the secret for the notebook again")),
+            Param::Flag(boolean("reset", "Replace the secret, which disconnects a notebook using the old one")),
+            Param::Flag(boolean("off", "Forget the secret and stop accepting a notebook")),
+        ]),
         Spec::new("stats", "Show shareable usage statistics").globals(SERVER_FLAGS).params(&[
             Param::Flag(int("days", "Show the last N days; 0 means today").check(Check::AtLeast(0))),
             Param::Flag(int("year", "Show a calendar year").check(Check::Between(1970, 9999))),
@@ -670,6 +675,7 @@ pub enum Command {
     Plugin(PluginArgs),
     Models,
     Iphone,
+    Colab(ColabArgs),
     Stats(StatsArgs),
     Mini(MiniArgs),
     Run(RunArgs),
@@ -688,9 +694,12 @@ pub struct UpgradeArgs {
     pub check: bool,
 }
 
-// `uninstall`, `plugin`, and `serve` run the TypeScript CLI with the process arguments, which parses them again.
+// `uninstall`, `colab`, `plugin`, and `serve` run the TypeScript CLI with the process arguments, which parses them again.
 #[derive(Debug)]
 pub struct UninstallArgs;
+
+#[derive(Debug)]
+pub struct ColabArgs;
 
 #[derive(Debug)]
 pub struct AcpArgs {
@@ -1106,6 +1115,7 @@ fn command(path: &[&str], v: &mut Values) -> Option<Command> {
         }),
         ["models"] => Command::Models,
         ["iphone"] => Command::Iphone,
+        ["colab"] => Command::Colab(ColabArgs),
         ["stats"] => Command::Stats(StatsArgs {
             days: v.int("days").map(saturate),
             year: v.int("year").map(saturate),

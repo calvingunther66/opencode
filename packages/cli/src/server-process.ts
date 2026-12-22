@@ -16,6 +16,7 @@ import { PortOwner } from "./services/port-owner"
 import { ServiceConfig } from "./services/service-config"
 import { RetainedImage } from "./services/retained-image"
 import { ServiceRegistration } from "./services/service-registration"
+import { ColabRelay } from "./services/colab-relay"
 import { RemoteTunnel } from "./services/remote-tunnel"
 import { WebUi } from "./services/web-ui"
 import { databasePath } from "./database-path"
@@ -229,6 +230,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
               }),
             )
       }
+      yield* Effect.forkScoped(ColabRelay.run(server.remoteAccessDenied))
       const url = HttpServer.formatAddress(server.address)
       console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
       if (foreground && !environmentPassword) console.log(`server password ${password}`)

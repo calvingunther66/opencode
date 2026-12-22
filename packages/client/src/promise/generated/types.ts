@@ -3175,6 +3175,7 @@ export type ConfigEntry =
           rich_media?: boolean
           mcp_apps?: boolean
           iphone?: boolean
+          colab?: boolean
           no_project?: boolean
           sidebar_multi_select?: boolean
           video_generate?:
