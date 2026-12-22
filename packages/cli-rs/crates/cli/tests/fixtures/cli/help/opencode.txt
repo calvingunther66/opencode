@@ -33,6 +33,7 @@
   [36mmcp[0m                Manage MCP (Model Context Protocol) servers
   [36mplugin[0m             Manage plugins
   [36mmodels[0m             List all available models
+  [36miphone[0m             Check the iPhone attached by USB and the model running on it
   [36mstats[0m              Show shareable usage statistics
   [36mmini[0m               Start the minimal interactive interface
   [36mrun[0m                Run OpenCode with a message

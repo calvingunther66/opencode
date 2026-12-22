@@ -417,6 +417,7 @@ pub static ROOT: Spec = Spec::new("opencode", "OpenCode command line interface")
                 ))]),
         ]),
         Spec::new("models", "List all available models").globals(SERVER_FLAGS),
+        Spec::new("iphone", "Check the iPhone attached by USB and the model running on it"),
         Spec::new("stats", "Show shareable usage statistics").globals(SERVER_FLAGS).params(&[
             Param::Flag(int("days", "Show the last N days; 0 means today").check(Check::AtLeast(0))),
             Param::Flag(int("year", "Show a calendar year").check(Check::Between(1970, 9999))),
@@ -668,6 +669,7 @@ pub enum Command {
     Mcp(McpArgs),
     Plugin(PluginArgs),
     Models,
+    Iphone,
     Stats(StatsArgs),
     Mini(MiniArgs),
     Run(RunArgs),
@@ -1103,6 +1105,7 @@ fn command(path: &[&str], v: &mut Values) -> Option<Command> {
             },
         }),
         ["models"] => Command::Models,
+        ["iphone"] => Command::Iphone,
         ["stats"] => Command::Stats(StatsArgs {
             days: v.int("days").map(saturate),
             year: v.int("year").map(saturate),

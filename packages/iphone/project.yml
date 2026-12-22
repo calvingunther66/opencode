@@ -1,0 +1,41 @@
+# Run `xcodegen` in this directory to make OpenCodePhone.xcodeproj, which isn't checked in.
+name: OpenCodePhone
+options:
+  bundleIdPrefix: ai.opencode
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  PhoneKit:
+    path: PhoneKit
+  LiteRTLM:
+    url: https://github.com/google-ai-edge/LiteRT-LM
+    exactVersion: 0.21.0
+targets:
+  OpenCodePhone:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: PhoneKit
+      - package: LiteRTLM
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: OpenCode
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Generated/OpenCodePhone.entitlements
+      properties:
+        # The model takes 3 to 5 GB, more than iOS lets an app use by default.
+        com.apple.developer.kernel.increased-memory-limit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${OPENCODE_PHONE_BUNDLE_ID}
+        DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"

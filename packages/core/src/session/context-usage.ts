@@ -798,7 +798,7 @@ const resolveWindowLimits = Effect.fnUntraced(function* (modelRef: Model.Ref | u
     for (const e of (yield* cfg.entries()) as readonly Entry[])
       if (e.type === "document" && e.info.compaction?.buffer !== undefined) buffer = e.info.compaction.buffer
   }
-  const ceiling = SessionCompaction.calculateCeiling(info.limit, buffer)
+  const ceiling = SessionCompaction.calculateCeiling(info.limit, buffer, info.settings?.compaction)
   if (!Number.isFinite(ceiling)) return { limit }
   const compactionTrigger = Math.max(0, Math.min(limit, Math.round(ceiling)))
   return { limit, compactionTrigger, reserve: Math.max(0, limit - compactionTrigger) }

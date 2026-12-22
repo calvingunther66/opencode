@@ -21753,6 +21753,9 @@
               "mcp_apps": {
                 "type": "boolean"
               },
+              "iphone": {
+                "type": "boolean"
+              },
               "no_project": {
                 "type": "boolean"
               },
@@ -28045,6 +28048,14 @@
               "type": {
                 "type": "string",
                 "enum": ["summary"]
+              },
+              "buffer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "background": {
+                "type": "boolean"
               }
             },
             "required": ["type"],

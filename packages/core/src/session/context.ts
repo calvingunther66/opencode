@@ -281,7 +281,9 @@ const layer = Layer.effect(
           AgentInstructions.make(agent.info),
         ]),
         tools,
-        ...(mode.repl === true ? { replModeKey: CodeModeRepl.modeKey(mode.agents) } : {}),
+        ...(mode.repl === true && tools.codeModeCatalog !== undefined
+          ? { replModeKey: CodeModeRepl.modeKey(mode.agents) }
+          : {}),
       }
     })
 

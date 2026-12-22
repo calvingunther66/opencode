@@ -4,6 +4,7 @@ pub mod auth;
 pub mod client;
 pub mod debug;
 pub mod default;
+pub mod iphone;
 pub mod machine;
 pub mod mcp;
 pub mod mini;
@@ -44,6 +45,7 @@ pub fn run(context: &Context, cli: &Cli) -> error::Result<()> {
         Command::Mcp(args) => mcp::run(context, args),
         Command::Plugin(args) => plugin::run(context, args),
         Command::Models => models::run(context),
+        Command::Iphone => iphone::run(),
         Command::Stats(args) => stats::run(context, args),
         Command::Mini(args) => mini::run(context, args),
         Command::Run(args) => run::run(context, args),

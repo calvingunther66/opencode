@@ -140,6 +140,10 @@ impl ProviderSettingsTimeout {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct ProviderCompactionSummary {
     pub r#type: tag::Summary,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buffer: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub background: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -14913,6 +14917,8 @@ pub struct ConfigEntryDocumentInfoExperimental {
     pub rich_media: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mcp_apps: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub iphone: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub no_project: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

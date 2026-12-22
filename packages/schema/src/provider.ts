@@ -3,7 +3,7 @@ export * as Provider from "./provider.js"
 import { Effect, Schema } from "effect"
 import { Integration } from "./integration.js"
 import { ProviderCompatibility } from "./model-compatibility.js"
-import { optional, statics } from "./schema.js"
+import { NonNegativeInt, optional, statics } from "./schema.js"
 import { ephemeral, inventory } from "./event.js"
 
 export const ID = Schema.String.pipe(
@@ -36,7 +36,15 @@ export const Activation = Schema.Literals(["auto", "enabled", "disabled"])
 export type Activation = typeof Activation.Type
 
 export const Compaction = Schema.Union([
-  Schema.Struct({ type: Schema.Literal("summary") }),
+  Schema.Struct({
+    type: Schema.Literal("summary"),
+    buffer: NonNegativeInt.pipe(optional).annotate({
+      description: "Tokens kept free below this model's window before automatic compaction. `compaction.buffer` overrides it.",
+    }),
+    background: Schema.Boolean.pipe(optional).annotate({
+      description: "Set to false for a server that holds one conversation at a time, so summaries are never written early.",
+    }),
+  }),
   Schema.Struct({ type: Schema.Literal("native") }),
 ])
   .pipe(Schema.toTaggedUnion("type"))
