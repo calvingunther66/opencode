@@ -55,6 +55,7 @@
     "@opencode/script": "workspace:*",
     "@opencode/protocol": "workspace:*",
     "@tsconfig/bun": "catalog:",
+    "@types/ws": "8.18.1",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "@lydell/node-pty-darwin-arm64": "1.2.0-beta.12",

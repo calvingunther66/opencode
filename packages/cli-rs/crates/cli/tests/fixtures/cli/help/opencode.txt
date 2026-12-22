@@ -34,6 +34,7 @@
   [36mplugin[0m             Manage plugins
   [36mmodels[0m             List all available models
   [36miphone[0m             Check the iPhone attached by USB and the model running on it
+  [36mcolab[0m              Run models on a Google Colab GPU: set up the notebook's secret, or check the notebook
   [36mstats[0m              Show shareable usage statistics
   [36mmini[0m               Start the minimal interactive interface
   [36mrun[0m                Run OpenCode with a message

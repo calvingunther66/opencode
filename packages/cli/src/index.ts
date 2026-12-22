@@ -87,6 +87,7 @@ const Handlers = Runtime.handlers(Commands, {
   },
   models: () => import("./commands/handlers/models"),
   iphone: () => import("./commands/handlers/iphone"),
+  colab: () => import("./commands/handlers/colab"),
   stats: () => import("./commands/handlers/stats"),
   mini: () => import("./commands/handlers/mini"),
   run: () => import("./commands/handlers/run"),

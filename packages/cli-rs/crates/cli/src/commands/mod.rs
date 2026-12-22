@@ -2,6 +2,7 @@ pub mod acp;
 pub mod api;
 pub mod auth;
 pub mod client;
+pub mod colab;
 pub mod debug;
 pub mod default;
 pub mod iphone;
@@ -46,6 +47,7 @@ pub fn run(context: &Context, cli: &Cli) -> error::Result<()> {
         Command::Plugin(args) => plugin::run(context, args),
         Command::Models => models::run(context),
         Command::Iphone => iphone::run(),
+        Command::Colab(args) => colab::run(context, args),
         Command::Stats(args) => stats::run(context, args),
         Command::Mini(args) => mini::run(context, args),
         Command::Run(args) => run::run(context, args),

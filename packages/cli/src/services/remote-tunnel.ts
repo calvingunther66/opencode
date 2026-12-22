@@ -16,7 +16,11 @@ export const run = Effect.fnUntraced(function* (input: {
   readonly route: string
   readonly target: string
   readonly onURL: (url: string | undefined) => void
+  readonly name?: string
+  readonly remedy?: string
 }) {
+  const name = input.name ?? "remote access"
+  const remedy = input.remedy ?? "run `opencode service set remote true`"
   const { OpenTunnelClient, OpenTunnelAttachError } = yield* Effect.promise(() => import("@opentunnel/client/effect"))
   const fatal = (error: OpenTunnelError) =>
     error._tag === "OpenTunnelClientError" &&
@@ -32,7 +36,7 @@ export const run = Effect.fnUntraced(function* (input: {
     Effect.scoped,
     Effect.ensuring(Effect.sync(() => input.onURL(undefined))),
     Effect.tapError((error) =>
-      fatal(error) ? Effect.void : Effect.logWarning("remote access tunnel unavailable; retrying", { cause: error }),
+      fatal(error) ? Effect.void : Effect.logWarning(`${name} tunnel unavailable; retrying`, { cause: error }),
     ),
     Effect.retry({
       while: (error) => !fatal(error),
@@ -42,7 +46,7 @@ export const run = Effect.fnUntraced(function* (input: {
     Effect.catchCause((cause) =>
       Cause.hasInterruptsOnly(cause)
         ? Effect.failCause(cause)
-        : Effect.logError("remote access tunnel stopped; run `opencode service set remote true` to retry", { cause }),
+        : Effect.logError(`${name} tunnel stopped; ${remedy} to retry`, { cause }),
     ),
   )
 })
@@ -54,13 +58,13 @@ export const ensure = Effect.fnUntraced(function* () {
   return yield* Effect.gen(function* () {
     const client = yield* OpenTunnelClient
     if ((yield* client.tunnel.get()) === undefined)
-      process.stderr.write("Setting up remote access; this can take a minute..." + EOL)
+      process.stderr.write("Setting up a tunnel to this machine; this can take a minute..." + EOL)
     return (yield* client.tunnel.ensure()).hostname
   }).pipe(
     Effect.provide(OpenTunnelClient.layer()),
     Effect.timeoutOrElse({
       duration: "5 minutes",
-      orElse: () => Effect.fail(new Error("Timed out creating the remote access tunnel; run the command again to resume")),
+      orElse: () => Effect.fail(new Error("Timed out creating the tunnel; run the command again to resume")),
     }),
   )
 })
